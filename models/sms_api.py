@@ -6,6 +6,15 @@ import logging
 _logger = logging.getLogger(__name__)
 
 from odoo.addons.sms.tools.sms_api import SmsApi
+from .farazsms import (
+    FarazSmsResponse,
+    extract_error_message,
+    get_account_balance,
+    is_send_success,
+    parse_response_payload,
+    send_pattern_sms,
+    send_simple_sms,
+)
 
 
 class SmsApi(SmsApi):
@@ -147,9 +156,57 @@ class SmsApi(SmsApi):
             _logger.error('An error encountered: %s ' % e)
         return response
 
-    
-    
-    
+    def _get_farazsms_number_format(self):
+        return self.env['ir.config_parameter'].sudo().get_param(
+            'oe_sms.sms_number_format'
+        ) or 'english'
+
+    def _send_sms_farazsms(self, message, number, sms_api_key, sms_originator, number_format=None):
+        try:
+            response = send_simple_sms(
+                sms_api_key,
+                sms_originator,
+                number,
+                message,
+                number_format=number_format or self._get_farazsms_number_format(),
+            )
+        except Exception as e:
+            _logger.error('An error encountered: %s ' % e)
+            response = FarazSmsResponse(0, {'status': 'error', 'message': str(e), 'data': None}, str(e))
+        return response
+
+    def _send_sms_farazsms_pattern(self, code, number, attributes, sms_api_key, sms_originator, number_format=None):
+        try:
+            response = send_pattern_sms(
+                sms_api_key,
+                sms_originator,
+                number,
+                code,
+                attributes=attributes,
+                number_format=number_format or self._get_farazsms_number_format(),
+            )
+        except Exception as e:
+            _logger.error('An error encountered: %s ' % e)
+            response = FarazSmsResponse(0, {'status': 'error', 'message': str(e), 'data': None}, str(e))
+        return response
+
+    def _get_farazsms_balance(self, sms_api_key=None):
+        if sms_api_key is None:
+            sms_api_key = self.env['ir.config_parameter'].sudo().get_param('oe_sms.sms_api_key')
+        response = get_account_balance(sms_api_key)
+        payload = parse_response_payload(response)
+        data = payload.get('data') if isinstance(payload, dict) else {}
+        if not isinstance(data, dict):
+            data = {}
+        return {
+            'status_code': response.status_code,
+            'status': payload.get('status'),
+            'message': extract_error_message(payload),
+            'balance_amount': data.get('balanceAmount', 0),
+            'balance_count': data.get('balanceCount', 0),
+            'details': data.get('details') or [],
+        }
+
     def _send_sms_single(self, message, number):
         sms_provider_type = self.env['ir.config_parameter'].sudo().get_param('oe_sms.sms_provider_type')
         sms_api_key =  self.env['ir.config_parameter'].sudo().get_param('oe_sms.sms_api_key')
@@ -167,6 +224,11 @@ class SmsApi(SmsApi):
         if sms_provider_type == 'ghasedak':
             response = self._send_sms_ghasedak(message,number,sms_api_key,sms_originator)
             status_code = response.status_code
+
+        if sms_provider_type == 'farazsms':
+            response = self._send_sms_farazsms(message, number, sms_api_key, sms_originator)
+            payload = parse_response_payload(response)
+            status_code = response.status_code if is_send_success(response.status_code, payload) else (response.status_code or 400)
 
         return status_code
     
@@ -212,7 +274,8 @@ class SmsApi(SmsApi):
                         'melipayamak': True,
                         'ghasedak': False,
                         'ippanel': False,
-                        'asanak':False
+                        'asanak':False,
+                        'farazsms': False
                     }
                     rj=response.json()
                     recid=rj['recId']
@@ -231,7 +294,8 @@ class SmsApi(SmsApi):
                                            'melipayamak': True,
                                            'ghasedak': False,
                                             'ippanel': False ,
-                                            'asanak':False }) 
+                                            'asanak':False,
+                        'farazsms': False }) 
 
                     return_values.append(return_value)
 
@@ -265,7 +329,8 @@ class SmsApi(SmsApi):
                         'melipayamak': False,
                         'ghasedak': False,
                         'ippanel': False ,
-                        'asanak':False
+                        'asanak':False,
+                        'farazsms': False
                     }
                     re=response['return']
                     ent=  response['entries'][0]
@@ -291,7 +356,8 @@ class SmsApi(SmsApi):
                                            'melipayamak': False,
                                            'ghasedak': False,
                                             'ippanel': False ,
-                                            'asanak':False  })
+                                            'asanak':False,
+                        'farazsms': False  })
                     
                     return_values.append(return_value)
 
@@ -329,7 +395,8 @@ class SmsApi(SmsApi):
                         'melipayamak': False,
                         'ghasedak': True,
                         'ippanel': False,
-                        'asanak':False
+                        'asanak':False,
+                        'farazsms': False
                     }
                     rj=response.json()
                     
@@ -354,7 +421,8 @@ class SmsApi(SmsApi):
                                            'melipayamak': False ,
                                            'ghasedak': True,
                                             'ippanel': False,
-                                            'asanak':False }) 
+                                            'asanak':False,
+                        'farazsms': False }) 
 
                     return_values.append(return_value)
 
@@ -392,7 +460,8 @@ class SmsApi(SmsApi):
                         'melipayamak': False,
                         'ghasedak': False,
                         'ippanel': True,
-                        'asanak':False
+                        'asanak':False,
+                        'farazsms': False
                     }
                     rj=response.json()
                     
@@ -423,7 +492,8 @@ class SmsApi(SmsApi):
                                            'melipayamak': False ,
                                            'ghasedak': False,
                                            'ippanel': True,
-                                            'asanak':False }) 
+                                            'asanak':False,
+                        'farazsms': False }) 
 
                     return_values.append(return_value)
 
@@ -465,7 +535,8 @@ class SmsApi(SmsApi):
                         'melipayamak': False,
                         'ghasedak': False,
                         'ippanel': False,
-                        'asanak':True
+                        'asanak':True,
+                        'farazsms': False
                     }
                     rj=response.json()
                     
@@ -498,12 +569,63 @@ class SmsApi(SmsApi):
                                            'melipayamak': False ,
                                            'ghasedak': False,
                                            'ippanel': False,
-                                            'asanak':True }) 
+                                            'asanak':True,
+                                            'farazsms': False }) 
 
                     return_values.append(return_value)
 
             return return_values
-      
-       
-       
+
+        if sms_provider_type == 'farazsms':
+            return_values = []
+            sms_api_key = self.env['ir.config_parameter'].sudo().get_param('oe_sms.sms_api_key')
+            sms_originator = self.env['ir.config_parameter'].sudo().get_param('oe_sms.sms_originator')
+            number_format = self._get_farazsms_number_format()
+
+            for message in messages:
+                for number in message['numbers']:
+                    response = self._send_sms_farazsms(
+                        message['content'],
+                        number['number'],
+                        sms_api_key,
+                        sms_originator,
+                        number_format=number_format,
+                    )
+                    payload = parse_response_payload(response)
+                    return_value = {
+                        'uuid': number.get('uuid'),
+                        'state': 'success',
+                        'credit': 0,
+                        'kavenegar': False,
+                        'melipayamak': False,
+                        'ghasedak': False,
+                        'ippanel': False,
+                        'asanak': False,
+                        'farazsms': True,
+                    }
+                    if not is_send_success(response.status_code, payload):
+                        error_message = extract_error_message(
+                            payload,
+                            getattr(response, 'text', '') or 'Faraz SMS send failed',
+                        )
+                        sms_id = self.env['sms.sms'].sudo().browse(number['uuid'])
+                        sms_id.write({
+                            'oe_status_code': response.status_code,
+                            'oe_status_error': error_message,
+                        })
+                        sms_id.with_context(from_sms_api=True).action_generate_activity(
+                            error_message, sms_id.mail_message_id.model, sms_id.mail_message_id.res_id, sms_id)
+                        return_value.update({
+                            'state': 'server_error',
+                            'kavenegar': False,
+                            'melipayamak': False,
+                            'ghasedak': False,
+                            'ippanel': False,
+                            'asanak': False,
+                            'farazsms': True,
+                        })
+                    return_values.append(return_value)
+
+            return return_values
+
         return super(SmsApi, self)._send_sms_batch(messages, delivery_reports_url)

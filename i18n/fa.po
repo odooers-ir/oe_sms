@@ -140,3 +140,39 @@ msgstr "کد وضعیت"
 #: model:ir.model.fields,field_description:oe_sms.field_sms_sms__oe_status_error
 msgid "status error"
 msgstr "خطای وضعیت"
+
+#. module: oe_sms
+#: model:ir.model.fields.selection,name:oe_sms.selection__res_config_settings__sms_provider_type__farazsms
+#: model:ir.model.fields.selection,name:oe_sms.selection__sms_sms__sms_send_from__farazsms
+msgid "Faraz SMS"
+msgstr "فراز اس ام اس"
+
+#. module: oe_sms
+#: model:ir.model.fields,field_description:oe_sms.field_res_config_settings__sms_number_format
+msgid "SMS number format"
+msgstr "قالب شماره پیامک"
+
+#. module: oe_sms
+#: model:ir.model.fields.selection,name:oe_sms.selection__res_config_settings__sms_number_format__english
+msgid "English"
+msgstr "انگلیسی"
+
+#. module: oe_sms
+#: model:ir.model.fields.selection,name:oe_sms.selection__res_config_settings__sms_number_format__persian
+msgid "Persian"
+msgstr "فارسی"
+
+#. module: oe_sms
+#: model_terms:ir.ui.view,arch_db:oe_sms.res_config_settings_view_form_oe_sms
+msgid "Access key. Faraz SMS sends this value in the Api-Key header."
+msgstr "کلید دسترسی. فراز اس ام اس این مقدار را در هدر Api-Key ارسال می کند."
+
+#. module: oe_sms
+#: model_terms:ir.ui.view,arch_db:oe_sms.res_config_settings_view_form_oe_sms
+msgid "Sender line. For Faraz SMS this is the line number."
+msgstr "خط ارسال. برای فراز اس ام اس این مقدار شماره خط است."
+
+#. module: oe_sms
+#: model_terms:ir.ui.view,arch_db:oe_sms.res_config_settings_view_form_oe_sms
+msgid "Digit format used by Faraz SMS"
+msgstr "قالب ارقام مورد استفاده فراز اس ام اس"

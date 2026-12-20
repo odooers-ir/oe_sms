@@ -17,7 +17,7 @@
     # Check https://github.com/odoo/odoo/blob/16.0/odoo/addons/base/data/ir_module_category_data.xml
     # for the full list
     'category': 'Extra Tools',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'depends': ['sms'],
 
     # always loaded
