@@ -41,6 +41,7 @@ class SmsSms(models.Model):
             ('melipayamak', 'MeliPayamak'),
             ('ippanel', 'IPPanel'),
             ('asanak', 'Asanak'),
+            ('farazsms', 'Faraz SMS'),
             ('odoo_iap', 'Odoo IAP')],
         string='SMS send from',
         copy=False,
@@ -73,6 +74,7 @@ class SmsSms(models.Model):
             ghased=False
             ipp=False
             asa=False
+            faraz=False
 
             if sms_provider_type == 'melipayamak':
                 meli=True
@@ -89,7 +91,12 @@ class SmsSms(models.Model):
             if sms_provider_type == 'asanak':
                 asa=True
 
+            if sms_provider_type == 'farazsms':
+                faraz=True
+
             results = [{'uuid': sms.uuid, 'state': 'server_error', 'kavenegar': kave,'melipayamak': meli,'ghasedak': ghased,'ippanel': ipp,'asanak' :asa} for sms in self]
+            for result in results:
+                result['farazsms'] = faraz
 
         else:
             _logger.info('Send batch %s SMS: %s: gave %s', len(self.ids), self.ids, results)
@@ -155,6 +162,12 @@ class SmsSms(models.Model):
                     print ("iiiiiiiiiiiiiiiii")
                     print (ss)
                     ss.write({'sms_send_from': 'asanak'})
+                ##############
+
+                ###############
+                results_faraz = [result['uuid'] for result in results if result.get('farazsms')]
+                if ss.uuid in results_faraz:
+                    ss.write({'sms_send_from': 'farazsms'})
                 ##############
             #############################################################
             if success_state := self.IAP_TO_SMS_STATE_SUCCESS.get(iap_state):

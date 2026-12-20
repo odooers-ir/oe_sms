@@ -15,7 +15,7 @@
                                 <field name="sms_provider_type"/>
                             </setting>
 
-                            <setting id="set_sms_api_key" help="" invisible="sms_provider_type == 'odoo_iap' or sms_provider_type == 'asanak'">
+                            <setting id="set_sms_api_key" help="Access key. Faraz SMS sends this value in the Api-Key header." invisible="sms_provider_type == 'odoo_iap' or sms_provider_type == 'asanak'">
                                 <field name="sms_api_key"/>
                             </setting>
 
@@ -27,8 +27,12 @@
                                 <field name="sms_password"/>
                             </setting>
 
-                            <setting id="set_sms_originator" help="" invisible="sms_provider_type == 'odoo_iap'">
+                            <setting id="set_sms_originator" help="Sender line. For Faraz SMS this is the line number." invisible="sms_provider_type == 'odoo_iap'">
                                 <field name="sms_originator"/>
+                            </setting>
+
+                            <setting id="set_sms_number_format" help="Digit format used by Faraz SMS" invisible="sms_provider_type != 'farazsms'">
+                                <field name="sms_number_format"/>
                             </setting>
 
                     </block>

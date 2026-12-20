@@ -12,6 +12,7 @@ class ResConfigSettings(models.TransientModel):
             ('melipayamak', 'MeliPayamak'),
             ('ippanel', 'IPPanel'),
             ('asanak', 'Asanak'),
+            ('farazsms', 'Faraz SMS'),
             ('odoo_iap', 'Odoo IAP'),
         ],
         string='SMS Provider',
@@ -40,4 +41,14 @@ class ResConfigSettings(models.TransientModel):
     sms_originator = fields.Char(
         string='SMS originator',
         config_parameter='oe_sms.sms_originator'
+    )
+
+    sms_number_format = fields.Selection(
+        selection=[
+            ('english', 'English'),
+            ('persian', 'Persian'),
+        ],
+        string='SMS number format',
+        default='english',
+        config_parameter='oe_sms.sms_number_format'
     )
